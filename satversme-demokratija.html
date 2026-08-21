@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="lv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Satversme — demokrātijas pamatakmens</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Karla:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+
+:root{
+  --red:        #A23B3F;
+  --red-deep:   #7C2B2E;
+  --parchment:  #F3ECDD;
+  --card:       #FBF7EF;
+  --ink:        #241F1A;
+  --ink-soft:   #5A5148;
+  --bronze:     #B08947;
+  --sage:       #5F7A5C;
+  --line: rgba(36,31,26,0.14);
+  --radius: 6px;
+}
+
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  margin:0;
+  background:var(--parchment);
+  background-image:
+    radial-gradient(circle at 12% 8%, rgba(160,60,60,0.05), transparent 40%),
+    radial-gradient(circle at 90% 60%, rgba(176,137,71,0.06), transparent 45%);
+  color:var(--ink);
+  font-family:'Karla', sans-serif;
+  font-size:17px;
+  line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+}
+
+h1,h2,h3{
+  font-family:'Fraunces', serif;
+  font-weight:600;
+  margin:0;
+  letter-spacing:-0.01em;
+}
+
+.eyebrow{
+  font-family:'IBM Plex Mono', monospace;
+  font-size:0.72rem;
+  font-weight:600;
+  letter-spacing:0.14em;
+  text-transform:uppercase;
+  color:var(--red);
+}
+
+a{color:inherit;}
+
+.wrap{
+  max-width:980px;
+  margin:0 auto;
+  padding:0 24px;
+}
+
+section{padding:88px 0;}
+
+/* -------- progress rail -------- */
+#progress{
+  position:fixed; top:0; left:0; height:3px; width:0%;
+  background:var(--red); z-index:200; transition:width .1s linear;
+}
+
+/* ================= HERO ================= */
+.hero{
+  min-height:92vh;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  padding:60px 24px;
+  position:relative;
+  overflow:hidden;
+}
+.hero::before{
+  content:"";
+  position:absolute; inset:0;
+  background:
+    repeating-linear-gradient(180deg, transparent 0 78px, var(--line) 78px 79px);
+  opacity:.5;
+  pointer-events:none;
+}
+.hero-eyebrow{
+  opacity:0; transform:translateY(10px);
+  animation:rise .7s .1s ease forwards;
+}
+.hero h1{
+  font-size:clamp(3rem, 9vw, 6.2rem);
+  line-height:0.95;
+  margin:18px 0 8px;
+  color:var(--ink);
+  opacity:0; transform:translateY(16px);
+  animation:rise .8s .25s ease forwards;
+}
+.hero p.lead{
+  max-width:560px;
+  font-size:1.15rem;
+  color:var(--ink-soft);
+  opacity:0; transform:translateY(14px);
+  animation:rise .8s .42s ease forwards;
+}
+@keyframes rise{to{opacity:1; transform:translateY(0);}}
+
+/* the seal — signature element */
+.seal-wrap{
+  margin-top:44px;
+  opacity:0; transform:translateY(18px) scale(.92);
+  animation:rise .8s .55s ease forwards;
+}
+.seal{
+  width:190px; height:190px;
+  border-radius:50%;
+  cursor:pointer;
+  position:relative;
+  -webkit-tap-highlight-color:transparent;
+}
+.seal svg{width:100%;height:100%;display:block;}
+.seal-ring{
+  fill:none; stroke:var(--red); stroke-width:2;
+  transform-origin:100px 100px;
+  animation:spin 34s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg);}}
+.seal-core{ fill:var(--red); transition:transform .35s cubic-bezier(.2,.8,.2,1); transform-origin:100px 100px;}
+.seal:hover .seal-core, .seal:focus-visible .seal-core{ transform:scale(1.04); }
+.seal:active .seal-core{ transform:scale(.96); }
+.seal-sun-ray{ stroke:var(--parchment); stroke-width:3; stroke-linecap:round; }
+.seal-hint{
+  margin-top:14px;
+  font-family:'IBM Plex Mono', monospace;
+  font-size:0.72rem;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  color:var(--ink-soft);
+}
+
+.article-reveal{
+  max-width:480px;
+  margin:26px auto 0;
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  padding:22px 26px;
+  box-shadow:0 10px 30px -18px rgba(36,31,26,.4);
+  display:none;
+}
+.article-reveal.show{
+  display:block;
+  animation:unfold .5s cubic-bezier(.2,.8,.2,1);
+}
+@keyframes unfold{ from{opacity:0; transform:translateY(-8px) scaleY(.96);} to{opacity:1; transform:translateY(0) scaleY(1);} }
+.article-reveal .num{ font-family:'IBM Plex Mono', monospace; color:var(--red); font-size:.78rem; font-weight:600;}
+.article-reveal p{ font-family:'Fraunces', serif; font-size:1.25rem; font-style:italic; margin:8px 0 0; line-height:1.4;}
+
+/* ================= SECTION HEADS ================= */
+.sec-head{ max-width:640px; margin-bottom:48px;}
+.sec-head h2{ font-size:clamp(1.9rem,4vw,2.6rem); margin-top:10px;}
+.sec-head p{ color:var(--ink-soft); margin-top:12px; font-size:1.02rem;}
+
+/* ================= TIMELINE ================= */
+.timeline-nav{
+  display:flex; gap:6px; overflow-x:auto; padding-bottom:6px; margin-bottom:28px;
+  scrollbar-width:thin;
+}
+.tl-btn{
+  flex:0 0 auto;
+  font-family:'IBM Plex Mono', monospace;
+  font-size:.82rem; font-weight:600;
+  padding:10px 16px;
+  border-radius:999px;
+  border:1px solid var(--line);
+  background:transparent;
+  color:var(--ink-soft);
+  cursor:pointer;
+  transition:all .2s ease;
+  white-space:nowrap;
+}
+.tl-btn:hover{ border-color:var(--red); color:var(--red);}
+.tl-btn.active{ background:var(--ink); border-color:var(--ink); color:var(--parchment);}
+
+.tl-panel{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  padding:32px 34px;
+  position:relative;
+  overflow:hidden;
+  min-height:150px;
+}
+.tl-panel::before{
+  content:"";
+  position:absolute; left:0; top:0; bottom:0; width:4px; background:var(--red);
+}
+.tl-item{ display:none; animation:fadein .4s ease; }
+.tl-item.active{ display:block; }
+@keyframes fadein{ from{opacity:0;} to{opacity:1;} }
+.tl-item h3{ font-size:1.4rem; margin-bottom:8px;}
+.tl-item .yr{ font-family:'IBM Plex Mono', monospace; color:var(--red); font-weight:600; font-size:.85rem;}
+.tl-item p{ color:var(--ink-soft); margin-top:10px; max-width:60ch;}
+
+/* ================= PILLARS GRID ================= */
+.pillars{
+  display:grid;
+  grid-template-columns:repeat(auto-fit, minmax(240px,1fr));
+  gap:16px;
+}
+.pillar{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  padding:22px;
+  cursor:pointer;
+  perspective:1000px;
+  min-height:190px;
+  position:relative;
+}
+.pillar-inner{
+  position:relative; width:100%; height:100%;
+  transition:transform .55s cubic-bezier(.2,.8,.2,1);
+  transform-style:preserve-3d;
+}
+.pillar.flipped .pillar-inner{ transform:rotateY(180deg); }
+.pillar-face{
+  backface-visibility:hidden;
+  width:100%;
+}
+.pillar-face.back{
+  position:absolute; top:0; left:0;
+  transform:rotateY(180deg);
+}
+.pillar .art-num{
+  font-family:'IBM Plex Mono', monospace;
+  font-size:.72rem; font-weight:600; letter-spacing:.06em;
+  color:var(--bronze);
+  display:inline-block; margin-bottom:10px;
+}
+.pillar h3{ font-size:1.18rem; line-height:1.25;}
+.pillar-face.back p{
+  font-size:.95rem; color:var(--ink-soft); margin-top:8px;
+}
+.pillar-face.back .quote{
+  font-family:'Fraunces', serif; font-style:italic; color:var(--ink);
+  font-size:1.02rem; margin-top:6px; line-height:1.4;
+}
+.flip-hint{
+  position:absolute; bottom:16px; right:18px;
+  font-family:'IBM Plex Mono', monospace; font-size:.65rem;
+  color:var(--ink-soft); opacity:.7; letter-spacing:.05em;
+}
+
+/* ================= AGE SLIDER ================= */
+.age-box{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  padding:36px;
+}
+.age-display{
+  font-family:'Fraunces', serif;
+  font-size:4rem;
+  color:var(--red);
+  text-align:center;
+  line-height:1;
+}
+.age-display span{ font-size:1.4rem; color:var(--ink-soft); font-family:'Karla',sans-serif; }
+input[type=range]{
+  width:100%;
+  margin:26px 0 8px;
+  accent-color:var(--red);
+  height:4px;
+}
+.age-labels{ display:flex; justify-content:space-between; font-family:'IBM Plex Mono',monospace; font-size:.72rem; color:var(--ink-soft);}
+.age-rights{
+  margin-top:26px;
+  display:grid;
+  gap:10px;
+}
+.right-row{
+  display:flex; align-items:center; gap:12px;
+  padding:14px 16px;
+  border-radius:var(--radius);
+  border:1px solid var(--line);
+  background:transparent;
+  opacity:.4;
+  transition:all .35s ease;
+}
+.right-row.unlocked{
+  opacity:1;
+  background:rgba(95,122,92,0.08);
+  border-color:var(--sage);
+}
+.right-row .dot{
+  width:10px; height:10px; border-radius:50%;
+  background:var(--ink-soft); flex:0 0 auto;
+  transition:background .3s ease;
+}
+.right-row.unlocked .dot{ background:var(--sage); }
+.right-row strong{ font-family:'IBM Plex Mono',monospace; font-size:.8rem; min-width:70px;}
+
+/* ================= QUIZ ================= */
+.quiz-shell{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  padding:38px;
+}
+.quiz-progress{
+  display:flex; gap:6px; margin-bottom:26px;
+}
+.quiz-progress i{
+  flex:1; height:4px; border-radius:2px; background:var(--line);
+}
+.quiz-progress i.done{ background:var(--sage); }
+.quiz-progress i.current{ background:var(--red); }
+
+.q-num{ font-family:'IBM Plex Mono', monospace; color:var(--red); font-size:.78rem; font-weight:600;}
+.q-text{ font-size:1.35rem; margin:10px 0 24px; font-family:'Fraunces',serif; font-weight:500;}
+.q-options{ display:grid; gap:10px; }
+.q-opt{
+  text-align:left;
+  border:1px solid var(--line);
+  background:transparent;
+  color:var(--ink);
+  padding:14px 18px;
+  border-radius:var(--radius);
+  font-family:'Karla',sans-serif;
+  font-size:1rem;
+  cursor:pointer;
+  transition:all .2s ease;
+}
+.q-opt:hover{ border-color:var(--red); }
+.q-opt.correct{ background:rgba(95,122,92,.14); border-color:var(--sage); }
+.q-opt.wrong{ background:rgba(162,59,63,.12); border-color:var(--red); }
+.q-opt:disabled{ cursor:default; }
+
+.q-feedback{
+  margin-top:18px; font-size:.95rem; color:var(--ink-soft);
+  display:none;
+}
+.q-feedback.show{ display:block; animation:fadein .3s ease; }
+.q-next{
+  margin-top:22px;
+  font-family:'IBM Plex Mono', monospace;
+  font-size:.8rem; font-weight:600; letter-spacing:.05em; text-transform:uppercase;
+  background:var(--ink); color:var(--parchment);
+  border:none; padding:12px 22px; border-radius:999px;
+  cursor:pointer; display:none;
+}
+.q-next.show{ display:inline-block; }
+
+.quiz-result{ display:none; text-align:center; }
+.quiz-result.show{ display:block; animation:fadein .4s ease; }
+.result-seal{ width:110px; margin:0 auto 18px; }
+.quiz-result h3{ font-size:1.8rem; margin-bottom:8px;}
+.quiz-result .score{ font-family:'IBM Plex Mono',monospace; color:var(--red); font-size:1.1rem; margin-bottom:14px;}
+.quiz-result p{ color:var(--ink-soft); max-width:52ch; margin:0 auto 22px;}
+.retry-btn{
+  font-family:'IBM Plex Mono', monospace; font-size:.8rem; font-weight:600;
+  letter-spacing:.05em; text-transform:uppercase;
+  background:transparent; border:1px solid var(--ink); color:var(--ink);
+  padding:11px 20px; border-radius:999px; cursor:pointer;
+}
+.retry-btn:hover{ background:var(--ink); color:var(--parchment); }
+
+footer{
+  padding:50px 24px 70px;
+  text-align:center;
+  font-family:'IBM Plex Mono', monospace;
+  font-size:.75rem;
+  color:var(--ink-soft);
+}
+
+@media (prefers-reduced-motion: reduce){
+  *{ animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; scroll-behavior:auto !important;}
+  .seal-ring{ animation:none; }
+}
+
+:focus-visible{ outline:2px solid var(--red); outline-offset:3px; }
+
+@media (max-width:640px){
+  section{ padding:64px 0; }
+  .quiz-shell, .age-box{ padding:24px; }
+}
+</style>
+</head>
+<body>
+
+<div id="progress"></div>
+
+<!-- ============ HERO ============ -->
+<header class="hero">
+  <div class="hero-eyebrow eyebrow">Latvijas Republikas Satversme · 1922</div>
+  <h1>Vara pieder<br>tautai.</h1>
+  <p class="lead">Četri īsi vārdi Satversmes 2. pantā — un uz tiem balstās viss, kā Latvija darbojas kā demokrātiska valsts. Uzspied zīmogam un uzzini, ko tas nozīmē.</p>
+
+  <div class="seal-wrap">
+    <div class="seal" id="heroSeal" tabindex="0" role="button" aria-label="Atklāt Satversmes 1. pantu">
+      <svg viewBox="0 0 200 200">
+        <circle class="seal-ring" cx="100" cy="100" r="92" stroke-dasharray="4 6"/>
+        <g class="seal-core">
+          <circle cx="100" cy="100" r="72" />
+          <circle cx="100" cy="100" r="30" fill="none" stroke="var(--parchment)" stroke-width="3"/>
+          <g id="sunRays"></g>
+        </g>
+      </svg>
+    </div>
+    <div class="seal-hint">Spied uz zīmoga</div>
+    <div class="article-reveal" id="heroReveal">
+      <span class="num">1. PANTS</span>
+      <p>„Latvija ir neatkarīga demokrātiska republika.”</p>
+    </div>
+  </div>
+</header>
+
+<!-- ============ TIMELINE ============ -->
+<section class="wrap" id="timeline">
+  <div class="sec-head">
+    <div class="eyebrow">Vēsture</div>
+    <h2>Dokuments, kas izdzīvoja gadsimtu</h2>
+    <p>Satversme ir pasaulē sestā vecākā vēl spēkā esošā republikas konstitūcija — un vecākā Centrālajā un Austrumeiropā. Bet tās ceļš līdz šodienai nebija taisns. Izpēti to pats.</p>
+  </div>
+
+  <div class="timeline-nav" id="tlNav"></div>
+  <div class="tl-panel" id="tlPanel"></div>
+</section>
+
+<!-- ============ PILLARS ============ -->
+<section class="wrap" id="pillars">
+  <div class="sec-head">
+    <div class="eyebrow">Pamatprincipi</div>
+    <h2>Demokrātijas pīlāri Satversmē</h2>
+    <p>Katra kartīte slēpj kādu Satversmes pantu. Klikšķini, lai to atklātu.</p>
+  </div>
+  <div class="pillars" id="pillarsGrid"></div>
+</section>
+
+<!-- ============ AGE INTERACTIVE ============ -->
+<section class="wrap" id="rights">
+  <div class="sec-head">
+    <div class="eyebrow">Tas skar tevi</div>
+    <h2>Kādas tiesības tev pieder — un kad</h2>
+    <p>Satversme piešķir politiskās tiesības pēc vecuma. Pabīdi slīdni un skaties, kas mainās.</p>
+  </div>
+  <div class="age-box">
+    <div class="age-display"><span id="ageNum">15</span><span> gadi</span></div>
+    <input type="range" min="14" max="25" value="15" id="ageSlider">
+    <div class="age-labels"><span>14</span><span>25</span></div>
+    <div class="age-rights" id="ageRights"></div>
+  </div>
+</section>
+
+<!-- ============ QUIZ ============ -->
+<section class="wrap" id="quiz">
+  <div class="sec-head">
+    <div class="eyebrow">Pārbaudi sevi</div>
+    <h2>5 jautājumi par demokrātiju Satversmē</h2>
+    <p>Vai tu pievērsi uzmanību? Uzzini savu rezultātu.</p>
+  </div>
+
+  <div class="quiz-shell">
+    <div class="quiz-progress" id="quizProgress"></div>
+    <div id="quizBody"></div>
+
+    <div class="quiz-result" id="quizResult">
+      <svg class="result-seal" viewBox="0 0 200 200">
+        <circle cx="100" cy="100" r="92" fill="none" stroke="var(--red)" stroke-width="2" stroke-dasharray="4 6"/>
+        <circle cx="100" cy="100" r="72" fill="var(--red)"/>
+        <circle cx="100" cy="100" r="30" fill="none" stroke="var(--parchment)" stroke-width="3"/>
+      </svg>
+      <h3 id="resultTitle"></h3>
+      <div class="score" id="resultScore"></div>
+      <p id="resultText"></p>
+      <button class="retry-btn" id="retryBtn">Mēģināt vēlreiz</button>
+    </div>
+  </div>
+</section>
+
+<footer>
+  Latvijas Republikas Satversme · pieņemta 1922. gada 15. februārī · spēkā no 1922. gada 7. novembra · VIII nodaļa „Cilvēka pamattiesības” pievienota 1998. gadā
+</footer>
+
+<script>
+/* ---------- sun rays for seal ---------- */
+(function(){
+  const g = document.getElementById('sunRays');
+  const rays = 12;
+  for(let i=0;i<rays;i++){
+    const angle = (i/rays)*Math.PI*2;
+    const x1 = 100 + 38*Math.cos(angle), y1 = 100 + 38*Math.sin(angle);
+    const x2 = 100 + 48*Math.cos(angle), y2 = 100 + 48*Math.sin(angle);
+    const line = document.createElementNS('http://www.w3.org/2000/svg','line');
+    line.setAttribute('x1',x1); line.setAttribute('y1',y1);
+    line.setAttribute('x2',x2); line.setAttribute('y2',y2);
+    line.setAttribute('class','seal-sun-ray');
+    g.appendChild(line);
+  }
+})();
+
+/* ---------- hero seal reveal ---------- */
+const heroSeal = document.getElementById('heroSeal');
+const heroReveal = document.getElementById('heroReveal');
+function toggleHero(){ heroReveal.classList.toggle('show'); }
+heroSeal.addEventListener('click', toggleHero);
+heroSeal.addEventListener('keydown', e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); toggleHero(); }});
+
+/* ---------- progress bar ---------- */
+window.addEventListener('scroll', ()=>{
+  const h = document.documentElement;
+  const pct = (h.scrollTop)/(h.scrollHeight - h.clientHeight) * 100;
+  document.getElementById('progress').style.width = pct + '%';
+});
+
+/* ---------- TIMELINE DATA ---------- */
+const timelineData = [
+  { yr:'1920', title:'Satversmes sapulce', text:'17.–18. aprīlī tauta brīvās vēlēšanās ievēl Satversmes sapulci — pirmo reizi Latvijas vēsturē ar vispārējām, vienlīdzīgām un tiešām vēlēšanām, kurās balsstiesības ir arī sievietēm.' },
+  { yr:'1922', title:'Satversme stājas spēkā', text:'15. februārī pieņemta, 7. novembrī stājas spēkā Latvijas Republikas Satversme — īsa, lakoniska un uz gadu desmitiem paredzēta konstitūcija.' },
+  { yr:'1934', title:'Apvērsums aptur Satversmi', text:'Kārļa Ulmaņa autoritārais apvērsums izbeidz parlamentāro demokrātiju. Saeima tiek atlaista, Satversmes darbība faktiski apturēta — vara vairs nav dalīta un tauta vairs nelemj.' },
+  { yr:'1940', title:'Okupācija', text:'PSRS okupē Latviju. Neskatoties uz to, juristi trimdā un pretošanās kustība valsts iekšienē turpina uzskatīt Satversmi par juridiski spēkā esošu — tā kļūst par nepārtrauktības simbolu.' },
+  { yr:'1990–91', title:'Neatkarības atjaunošana', text:'Atjaunojot Latvijas valstiskumu, tiek atjaunota arī 1922. gada Satversmes darbība — reti sastopams gadījums pasaulē, kad konstitūcija „atsākas” pēc gandrīz piecdesmit gadu pārtraukuma.' },
+  { yr:'1998', title:'Cilvēktiesību nodaļa', text:'Satversmei pievieno VIII nodaļu „Cilvēka pamattiesības” — mūsdienīgu pamattiesību katalogu, kas iepriekš eksplicīti nebija ietverts tekstā.' },
+  { yr:'Šodien', title:'Vecākā konstitūcija reģionā', text:'Satversme ir pasaulē sestā vecākā vēl spēkā esošā republikas konstitūcija un vecākā Centrālajā un Austrumeiropā — 116 panti, 8 nodaļas, un joprojām spēkā.' },
+];
+const tlNav = document.getElementById('tlNav');
+const tlPanel = document.getElementById('tlPanel');
+timelineData.forEach((item, i)=>{
+  const btn = document.createElement('button');
+  btn.className = 'tl-btn' + (i===1 ? ' active' : '');
+  btn.textContent = item.yr;
+  btn.addEventListener('click', ()=> showTl(i));
+  tlNav.appendChild(btn);
+
+  const panel = document.createElement('div');
+  panel.className = 'tl-item' + (i===1 ? ' active' : '');
+  panel.innerHTML = `<span class="yr">${item.yr}</span><h3>${item.title}</h3><p>${item.text}</p>`;
+  tlPanel.appendChild(panel);
+});
+function showTl(i){
+  [...tlNav.children].forEach((b,idx)=> b.classList.toggle('active', idx===i));
+  [...tlPanel.children].forEach((p,idx)=> p.classList.toggle('active', idx===i));
+}
+
+/* ---------- PILLARS DATA ---------- */
+const pillars = [
+  { num:'1., 2. PANTS', title:'Tautas suverenitāte', quote:'„Latvijas valsts suverēnā vara pieder Latvijas tautai.”', text:'Vara nepieder valdniekam, partijai vai iestādei — tā pieder ikvienam Latvijas pilsonim kopā.' },
+  { num:'6., 8. PANTS', title:'Vispārējas vēlēšanas', quote:'„Saeimu ievēlē vispārīgās, vienlīdzīgās, tiešās, aizklātās un proporcionālās vēlēšanās.”', text:'No 18 gadu vecuma katram pilsonim ir viena balss — neatkarīgi no ienākumiem, izglītības vai dzimuma.' },
+  { num:'64. PANTS', title:'Likumdošana', quote:'„Likumdošanas tiesības pieder Saeimai, kā arī tautai šinī Satversmē paredzētā kārtībā un apmēros.”', text:'Likumus pieņem ne tikai deputāti — noteiktos gadījumos tauta pati var lemt tautas nobalsošanā.' },
+  { num:'78. PANTS', title:'Tautas iniciatīva', quote:'„Ne mazāk kā vienai desmitajai daļai vēlētāju ir tiesība iesniegt... Satversmes grozījumu projektu vai likuma projektu.”', text:'Ja pietiekami daudz cilvēku vienojas, tauta pati var ierosināt jaunu likumu — nevis tikai gaidīt, ko izdomā politiķi.' },
+  { num:'91. PANTS', title:'Vienlīdzība likuma priekšā', quote:'„Visi cilvēki Latvijā ir vienlīdzīgi likuma un tiesas priekšā.”', text:'Neviens nav „vairāk vienlīdzīgs” par citu — likums attiecas uz visiem vienādi, bez diskriminācijas.' },
+  { num:'100. PANTS', title:'Vārda brīvība', quote:'„Ikvienam ir tiesības uz vārda brīvību... Cenzūra ir aizliegta.”', text:'Tu drīksti brīvi paust savu viedokli un meklēt informāciju — valsts nedrīkst to apklusināt.' },
+  { num:'102. PANTS', title:'Biedrošanās brīvība', quote:'„Ikvienam ir tiesības apvienoties biedrībās, politiskās partijās un citās sabiedriskās organizācijās.”', text:'Vari veidot vai iestāties skolēnu apvienībā, biedrībā vai partijā — demokrātija dzīvo arī ārpus vēlēšanu dienas.' },
+  { num:'94. PANTS', title:'Personas brīvība', quote:'„Ikvienam ir tiesības uz brīvību un personas neaizskaramību.”', text:'Nevienam nedrīkst atņemt brīvību patvaļīgi — tikai likumā noteiktā kārtībā.' },
+];
+const grid = document.getElementById('pillarsGrid');
+pillars.forEach(p=>{
+  const card = document.createElement('div');
+  card.className = 'pillar';
+  card.innerHTML = `
+    <div class="pillar-inner">
+      <div class="pillar-face front">
+        <span class="art-num">${p.num}</span>
+        <h3>${p.title}</h3>
+        <span class="flip-hint">apgriezt →</span>
+      </div>
+      <div class="pillar-face back">
+        <span class="art-num">${p.num}</span>
+        <p class="quote">${p.quote}</p>
+        <p>${p.text}</p>
+      </div>
+    </div>`;
+  card.addEventListener('click', ()=> card.classList.toggle('flipped'));
+  grid.appendChild(card);
+});
+
+/* ---------- AGE SLIDER ---------- */
+const ageSlider = document.getElementById('ageSlider');
+const ageNum = document.getElementById('ageNum');
+const ageRights = document.getElementById('ageRights');
+const rightsData = [
+  { age:16, label:'16', text:'Vari iestāties politiskās partijas jaunatnes organizācijā vai biedrībā (102. pants).' },
+  { age:18, label:'18', text:'Iegūsti tiesības balsot Saeimas, pašvaldību un Eiropas Parlamenta vēlēšanās (8. pants).' },
+  { age:18, label:'18', text:'Vari kandidēt pašvaldību domes vēlēšanās.' },
+  { age:21, label:'21', text:'Vari kandidēt un tikt ievēlēts Saeimā (9. pants).' },
+];
+function renderRights(){
+  ageRights.innerHTML = '';
+  rightsData.forEach(r=>{
+    const row = document.createElement('div');
+    row.className = 'right-row' + (ageSlider.value >= r.age ? ' unlocked' : '');
+    row.innerHTML = `<span class="dot"></span><strong>${r.label}+</strong><span>${r.text}</span>`;
+    ageRights.appendChild(row);
+  });
+}
+ageSlider.addEventListener('input', ()=>{ ageNum.textContent = ageSlider.value; renderRights(); });
+renderRights();
+
+/* ---------- QUIZ ---------- */
+const quizData = [
+  { q:'Ko nosaka Satversmes 1. pants?', opts:['Latvijas valsts robežas','Latvija ir neatkarīga demokrātiska republika','Valsts karoga krāsas','Saeimas deputātu skaitu'], correct:1,
+    fb:'1. pants ir Satversmes pamatteikums — tas nosaka valsts iekārtas veidu.' },
+  { q:'Kam saskaņā ar Satversmes 2. pantu pieder valsts suverēnā vara?', opts:['Valsts prezidentam','Ministru kabinetam','Latvijas tautai','Saeimas priekšsēdētājam'], correct:2,
+    fb:'2. pants nostiprina tautas suverenitāti — pamatprincipu, uz kura balstās visa demokrātija.' },
+  { q:'No cik gadu vecuma Latvijas pilsonim ir tiesības balsot Saeimas vēlēšanās?', opts:['16 gadiem','18 gadiem','21 gada','25 gadiem'], correct:1,
+    fb:'8. pants nosaka, ka balsstiesības iegūst, sasniedzot 18 gadu vecumu.' },
+  { q:'Kuras tiesības garantē Satversmes 100. pants?', opts:['Tiesības uz mājokli','Tiesības uz izglītību','Vārda brīvību','Tiesības uz atpūtu'], correct:2,
+    fb:'100. pants nosaka vārda brīvību un aizliedz cenzūru.' },
+  { q:'Kā sauc Latvijas parlamentu, ko ievēlē tauta?', opts:['Ministru kabinets','Valsts kanceleja','Satversmes tiesa','Saeima'], correct:3,
+    fb:'Saeimu veido 100 tautas priekšstāvji, kurus ievēlē uz četriem gadiem.' },
+];
+
+let current = 0, score = 0, answered = false;
+const quizBody = document.getElementById('quizBody');
+const quizProgress = document.getElementById('quizProgress');
+const quizResult = document.getElementById('quizResult');
+
+function buildProgress(){
+  quizProgress.innerHTML = '';
+  quizData.forEach((_,i)=>{
+    const bit = document.createElement('i');
+    if(i < current) bit.classList.add('done');
+    if(i === current) bit.classList.add('current');
+    quizProgress.appendChild(bit);
+  });
+}
+
+function renderQuestion(){
+  answered = false;
+  buildProgress();
+  const item = quizData[current];
+  quizBody.innerHTML = `
+    <div class="q-num">JAUTĀJUMS ${current+1} / ${quizData.length}</div>
+    <div class="q-text">${item.q}</div>
+    <div class="q-options">
+      ${item.opts.map((o,i)=>`<button class="q-opt" data-i="${i}">${o}</button>`).join('')}
+    </div>
+    <div class="q-feedback" id="qFeedback"></div>
+    <button class="q-next" id="qNext">${current === quizData.length-1 ? 'Redzēt rezultātu' : 'Nākamais jautājums'}</button>
+  `;
+  const opts = quizBody.querySelectorAll('.q-opt');
+  opts.forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      if(answered) return;
+      answered = true;
+      const chosen = parseInt(btn.dataset.i);
+      opts.forEach(b=>b.disabled = true);
+      if(chosen === item.correct){
+        btn.classList.add('correct');
+        score++;
+      } else {
+        btn.classList.add('wrong');
+        opts[item.correct].classList.add('correct');
+      }
+      const fb = document.getElementById('qFeedback');
+      fb.textContent = item.fb;
+      fb.classList.add('show');
+      document.getElementById('qNext').classList.add('show');
+    });
+  });
+  document.getElementById('qNext').addEventListener('click', ()=>{
+    current++;
+    if(current < quizData.length){
+      renderQuestion();
+    } else {
+      showResult();
+    }
+  });
+}
+
+function showResult(){
+  quizBody.style.display = 'none';
+  quizProgress.style.display = 'none';
+  quizResult.classList.add('show');
+  document.getElementById('resultScore').textContent = `${score} / ${quizData.length} pareizi`;
+  let title, text;
+  if(score === 5){ title = 'Satversmes pazinējs'; text = 'Visi pieci pareizi — tu labi pārzini demokrātijas pamatprincipus Satversmē.'; }
+  else if(score >= 3){ title = 'Labs pamats'; text = 'Vairākums atbilžu pareizas. Ja gribi, pārskaties pīlāru kartītes augstāk un mēģini vēlreiz.'; }
+  else { title = 'Vērts atkārtot'; text = 'Nekas — atgriezies pie sadaļas „Demokrātijas pīlāri” un mēģini vēlreiz.'; }
+  document.getElementById('resultTitle').textContent = title;
+  document.getElementById('resultText').textContent = text;
+}
+
+document.getElementById('retryBtn').addEventListener('click', ()=>{
+  current = 0; score = 0;
+  quizResult.classList.remove('show');
+  quizBody.style.display = '';
+  quizProgress.style.display = '';
+  renderQuestion();
+});
+
+renderQuestion();
+</script>
+</body>
+</html>
